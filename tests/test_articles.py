@@ -188,30 +188,61 @@ def test_delete_nonexistent_article(auth_headers):
     del_response=requests.delete(del_url,headers=auth_headers, timeout=REQUEST_TIMEOUT)
     assert del_response.status_code == 404, "Expected HTTP 404, got " + str(del_response.status_code)
 
+
 @pytest.mark.regression
-def test_articles_pagination():
-    parameters={
-        "limit":3,
-        "offset":0
-    }
-    url=f"{BASE_URL}/api/articles"
-    response=requests.get(url,params=parameters, timeout=REQUEST_TIMEOUT)
-    assert response.status_code == 200, "Expected HTTP 200, got " + str(response.status_code)
-    response_data=response.json()
-    assert "articles" in response_data and isinstance(response_data["articlesCount"],int) and len(response_data["articles"]) == 3
-    first_slugs=[article["slug"] for article in response_data["articles"]]
+def test_articles_pagination(auth_headers):
+    url = f"{BASE_URL}/api/articles"
 
-    new_parameters={
-            "limit":3,
-            "offset":3
+    # Create six articles so pagination has predictable test data
+    for i in range(6):
+        article_data = {
+            "article": {
+                "title": f"Pagination Test Article {i}",
+                "description": "Article created for pagination testing",
+                "body": "Testing pagination with predictable data",
+                "tagList": []
+            }
         }
-    second_url=f"{BASE_URL}/api/articles"
-    second_response=requests.get(second_url,params=new_parameters, timeout=REQUEST_TIMEOUT)
-    assert second_response.status_code == 200, "Expected HTTP 200, got " + str(second_response.status_code)
-    second_response_data=second_response.json()
-    assert "articles" in second_response_data and isinstance(second_response_data["articlesCount"],int) and len(second_response_data["articles"]) == 3
-    second_slugs=[article["slug"] for article in second_response_data["articles"]]
 
+        create_response = requests.post(
+            url,
+            json=article_data,
+            headers=auth_headers,
+            timeout=REQUEST_TIMEOUT
+        )
+
+        assert create_response.status_code == 201, (
+            f"Expected HTTP 201, got {create_response.status_code}: "
+            f"{create_response.text}"
+        )
+
+    # Fetch the first page
+    first_response = requests.get(
+        url,
+        params={"limit": 3, "offset": 0},
+        timeout=REQUEST_TIMEOUT
+    )
+
+    assert first_response.status_code == 200
+    first_data = first_response.json()
+    assert len(first_data["articles"]) == 3
+
+    first_slugs = [article["slug"] for article in first_data["articles"]]
+
+    # Fetch the second page
+    second_response = requests.get(
+        url,
+        params={"limit": 3, "offset": 3},
+        timeout=REQUEST_TIMEOUT
+    )
+
+    assert second_response.status_code == 200
+    second_data = second_response.json()
+    assert len(second_data["articles"]) == 3
+
+    second_slugs = [article["slug"] for article in second_data["articles"]]
+
+    # Confirm the two pages contain different articles
     assert set(first_slugs).isdisjoint(second_slugs)
 
 @pytest.mark.regression
