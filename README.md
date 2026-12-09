@@ -82,6 +82,11 @@ The `GET /api/user` endpoint currently returns HTTP 500 for invalid or malformed
 
 The automation tests intentionally assert the expected HTTP 401 response. They are not modified to accept the incorrect backend response.
 
+The two tests covering API-007 are reported as expected failures (XFAIL)
+in pytest and GitHub Actions. They continue to assert the expected HTTP
+401 response. Strict XFAIL handling ensures that a backend fix is detected
+and the test classification can then be removed.
+
 See [DEFECT_API-007.md](DEFECT_API-007.md) for details.
 
 ## Prerequisites

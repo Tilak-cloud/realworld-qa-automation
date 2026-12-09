@@ -44,3 +44,17 @@ The defect can be considered resolved when:
 - Invalid bearer tokens return HTTP 401.
 - Malformed bearer tokens return HTTP 401.
 - The corresponding automated tests pass without changing their expected status codes.
+
+## CI handling
+
+The two automated tests covering this defect are marked with
+`pytest.mark.xfail(strict=True)`.
+
+This allows CI to report the known backend behavior as an expected
+failure (XFAIL) rather than an unexpected test failure.
+
+The tests continue to assert the correct expected HTTP status code: 401.
+
+With `strict=True`, if the backend is fixed and either test passes,
+pytest reports XPASS as a failure. This ensures the defect classification
+is reviewed and removed when the backend behavior is corrected.

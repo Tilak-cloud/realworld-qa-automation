@@ -100,6 +100,10 @@ def test_get_current_user(auth_headers):
     assert get_response.status_code == 200, "Expected HTTP 200, got " + str(get_response.status_code)
     assert get_response_data["user"]["email"] == "qa_user_3@example.com"
 
+@pytest.mark.xfail(
+    reason="API-007: Backend returns HTTP 500 instead of expected HTTP 401",
+    strict=True
+)
 def test_get_current_user_malformed_token():
     user_url=f"{BASE_URL}/api/user"
     header={"Authorization" : f"Bearer abc"}
@@ -114,7 +118,10 @@ def test_get_current_user_without_token():
     get_response=requests.get(user_url, timeout=REQUEST_TIMEOUT)
     assert get_response.status_code == 401, "Expected HTTP 401, got " + str(get_response.status_code)
 
-@pytest.mark.regression
+@pytest.mark.xfail(
+    reason="API-007: Backend returns HTTP 500 instead of expected HTTP 401",
+    strict=True
+)
 def test_get_current_user_invalid_token():
     user_url=f"{BASE_URL}/api/user"
 
