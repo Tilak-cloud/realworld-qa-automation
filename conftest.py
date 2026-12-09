@@ -57,12 +57,15 @@ def auth_headers(ensure_test_user):
 
     response_data = response.json()
 
+    assert "user" in response_data
     assert "token" in response_data["user"]
+    assert response_data["user"]["email"] == TEST_USER["email"]
 
     token = response_data["user"]["token"]
 
-    assert response_data["user"]["email"] == TEST_USER["email"]
-    assert isinstance(token, str) and token.strip() != ""
+    assert isinstance(token, str) and token.strip() != "", (
+        "Authentication token should be a non-empty string"
+    )
 
     return {
         "Authorization": f"Bearer {token}"

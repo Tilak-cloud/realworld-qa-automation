@@ -9,7 +9,9 @@ def test_list_articles():
 
     response = requests.get(url, timeout=REQUEST_TIMEOUT)
 
-    assert response.status_code == 200, "Expected HTTP 200, got " + str(response.status_code)
+    assert response.status_code == 200, (
+        f"Expected HTTP 200, got {response.status_code}"
+    )
 
     response_data = response.json()
 
@@ -22,28 +24,27 @@ def test_list_articles():
 
     # Validate every article inside the articles list
     for article in response_data["articles"]:
+        # Check required keys
+        assert "title" in article
+        assert "slug" in article
+        assert "description" in article
+        assert "createdAt" in article
+        assert "updatedAt" in article
+        assert "tagList" in article
+        assert "author" in article
+        assert "favoritesCount" in article
+        assert "favorited" in article
 
-      # Check required keys
-      assert "title" in article
-      assert "slug" in article
-      assert "description" in article
-      assert "createdAt" in article
-      assert "updatedAt" in article
-      assert "tagList" in article
-      assert "author" in article
-      assert "favoritesCount" in article
-      assert "favorited" in article
-
-      # Check data types
-      assert isinstance(article["title"], str)
-      assert isinstance(article["slug"], str)
-      assert isinstance(article["description"], str)
-      assert isinstance(article["createdAt"], str)
-      assert isinstance(article["updatedAt"], str)
-      assert isinstance(article["tagList"], list)
-      assert isinstance(article["author"], dict)
-      assert isinstance(article["favoritesCount"], int)
-      assert isinstance(article["favorited"], bool)
+        # Check data types
+        assert isinstance(article["title"], str)
+        assert isinstance(article["slug"], str)
+        assert isinstance(article["description"], str)
+        assert isinstance(article["createdAt"], str)
+        assert isinstance(article["updatedAt"], str)
+        assert isinstance(article["tagList"], list)
+        assert isinstance(article["author"], dict)
+        assert isinstance(article["favoritesCount"], int)
+        assert isinstance(article["favorited"], bool)
 
 
 def test_create_article(auth_headers):
