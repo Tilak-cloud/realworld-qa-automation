@@ -28,7 +28,7 @@ Credit goes to c4ffein and the backend contributors, as well as the original Rea
 | pytest-html | HTML test reports |
 | Git | Version control |
 | GitHub | Repository hosting |
-| GitHub Actions | Planned continuous integration |
+| GitHub Actions | Continuous integration |
 
 ## Project Structure
 
@@ -56,12 +56,14 @@ realworld-qa-automation/
 |---|---|
 | Users | Registration, duplicate registration, login, invalid credentials |
 | Authentication | Current user retrieval, missing token, invalid token, malformed token |
-| Articles | Create, retrieve, update, delete, validation |
-| Article filtering | Pagination, tags, favorited users |
-| Comments | Create comments, missing comment body, nonexistent article |
-| Profiles | Retrieve existing and nonexistent profiles |
+| Tags | Retrieve tags and validate response structure |
+| Articles | List, create, retrieve, update, delete, missing title, nonexistent article |
+| Article filtering | Pagination, filter by tag, filter by favorited user |
+| Favorites | Favorite an article and validate favorited status |
+| Comments | List, create, missing comment body, delete |
+| Profiles | Retrieve existing and nonexistent profiles, follow, unfollow |
 
-The tests include positive scenarios, negative scenarios, status-code validation, and response-schema assertions.
+The tests include positive and negative scenarios, HTTP status-code validation, response structure and data-type assertions, authentication checks, and query parameter testing.
 
 ## Framework Features
 
@@ -84,7 +86,7 @@ See [DEFECT_API-007.md](DEFECT_API-007.md) for details.
 
 ## Prerequisites
 
-- Python 3
+- Python 3.12
 - Git
 - The RealWorld Django Ninja backend running locally
 - Internet access for cloning repositories and installing dependencies
@@ -165,9 +167,19 @@ Generated reports and virtual environment files are excluded from Git using `.gi
 
 ## Continuous Integration
 
-GitHub Actions integration is planned as the next development step.
+The project uses GitHub Actions to run the API automation test suite
+automatically on pushes and pull requests to the main branch.
 
-The workflow will need to provision and start the Django Ninja backend before executing the API automation tests because GitHub-hosted runners cannot access a backend running only on a developer's local machine.
+The workflow:
+- Checks out the QA automation repository and backend repository.
+- Sets up Python 3.12.
+- Installs backend and QA dependencies.
+- Runs database migrations.
+- Starts the Django Ninja backend.
+- Executes the pytest suite.
+- Uploads the HTML test report and backend log as workflow artifacts.
+
+The workflow runs the backend directly using Python; Docker is not required.
 
 ## Learning Objectives
 

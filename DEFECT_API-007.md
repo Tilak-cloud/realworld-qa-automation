@@ -7,6 +7,10 @@
 ## Expected result
 A request to `GET /api/user` with an invalid bearer token should return **401 Unauthorized**.
 
+**Environment:** Local Django Ninja backend — `http://127.0.0.1:8000`
+**Endpoint:** `GET /api/user`
+**Authentication:** Bearer token
+
 ## Actual result
 The API returns **500 Internal Server Error** for an invalid bearer token. The malformed-token scenario (`Bearer abc`) is also covered by the automated suite and is expected to return 401, but currently returns 500.
 
@@ -23,8 +27,20 @@ The API returns **500 Internal Server Error** for an invalid bearer token. The m
 
 Both tests assert the expected status code 401. A failure showing actual status 500 is evidence of the backend defect, not a reason to change the test expectation.
 
+### Test execution evidence
+
+During the latest local and CI test runs, both invalid-token scenarios
+returned HTTP 500 instead of the expected HTTP 401.
+
+The tests remain unchanged and continue to assert HTTP 401.
+
 ## Impact
 Clients receive a server-error response for an authentication failure. This exposes an incorrect error-handling path and makes invalid credentials appear to be an internal server failure.
 
 ## Status
-Open — requires a backend fix. Keep the automated tests asserting 401 until the backend behavior is corrected.
+Open — requires a backend fix.
+
+The defect can be considered resolved when:
+- Invalid bearer tokens return HTTP 401.
+- Malformed bearer tokens return HTTP 401.
+- The corresponding automated tests pass without changing their expected status codes.
